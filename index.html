@@ -113,11 +113,26 @@ const fortuneEl=document.getElementById('fortune');
 const actions=document.getElementById('actions');
 const hint=document.getElementById('hint');
 let current='';
+let lastFortune='';
+let fortuneBag=[];
+
+function shuffleFortunes(){
+ fortuneBag=[...fortunes];
+ for(let i=fortuneBag.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [fortuneBag[i],fortuneBag[j]]=[fortuneBag[j],fortuneBag[i]];
+ }
+ // Evita que la primera predicción de la nueva ronda repita la última de la ronda anterior.
+ if(fortuneBag.length>1 && fortuneBag[fortuneBag.length-1]===lastFortune){
+   [fortuneBag[0],fortuneBag[fortuneBag.length-1]]=[fortuneBag[fortuneBag.length-1],fortuneBag[0]];
+ }
+}
+
 function openCookie(){
  if(stage.classList.contains('broken')) return;
- let next;
- do{next=fortunes[Math.floor(Math.random()*fortunes.length)]}while(fortunes.length>1 && next===current);
- current=next;
+ if(fortuneBag.length===0) shuffleFortunes();
+ current=fortuneBag.pop();
+ lastFortune=current;
  fortuneEl.textContent=current;
  stage.classList.add('broken');
  hint.textContent='El destino ha hablado. No digas que no te avisó.';
@@ -130,6 +145,7 @@ function reset(){
  hint.textContent='Toca la galletita para descubrir tu suerte';
  cookie.disabled=false;
 }
+shuffleFortunes();
 cookie.addEventListener('click',openCookie);
 document.getElementById('again').addEventListener('click',reset);
 document.getElementById('share').addEventListener('click',()=>{
